@@ -8,11 +8,11 @@ A interface é dividida em cinco telas, acessíveis pelo menu lateral (que pode 
 
 | Tela | O que faz |
 |---|---|
-| **Início** | Indicadores gerais (clientes, animais, atendimentos e custo médio), atalhos rápidos e a lista dos últimos atendimentos |
-| **Gestão (CRUD)** | Cadastro, atualização e remoção de donos e animais |
-| **Consultas e Views** | 10 consultas SQL (filtros, JOINs, agregações, subconsultas, anti join, UNION e views), cada uma com uma breve explicação, e exportação do resultado em CSV |
-| **Procedures** | Execução das procedures armazenadas `sp_RelatorioResumoAnimal` e `sp_AtualizarTelefoneDono` |
-| **Dashboard** | 6 gráficos estatísticos dos custos de atendimento, cada um com uma explicação de como lê-lo, e botão para abrir o BI interativo |
+| **Início** | Indicadores gerais (clientes, animais, atendimentos e custo médio), o passo a passo "Como usar o VetCare" (Cadastre, Consulte, Ações rápidas e Acompanhe) e a lista dos últimos atendimentos |
+| **Cadastros** | Cadastro, atualização e remoção de donos e animais |
+| **Relatórios** | 10 relatórios prontos (por baixo, são consultas SQL: filtros, JOINs, agregações, subconsultas, anti join, UNION e views), cada um com uma breve explicação, e exportação do resultado em CSV |
+| **Ações Rápidas** | Execução das procedures armazenadas `sp_RelatorioResumoAnimal` e `sp_AtualizarTelefoneDono` |
+| **Gráficos** | 6 gráficos estatísticos dos custos de atendimento, cada um com uma explicação de como lê-lo, e botão para abrir o BI interativo |
 
 Outros recursos:
 
@@ -151,7 +151,7 @@ Sempre que abrir um terminal novo para rodar os scripts Python, ative o ambiente
 
 ## Gráficos estatísticos
 
-A pasta `graficos/` contém 6 gráficos (histograma, KDE e boxplots), que correspondem às análises exigidas pela disciplina de Estatística. Eles são exibidos na tela **Dashboard**, cada um acompanhado de uma explicação de como interpretá-lo.
+A pasta `graficos/` contém 6 gráficos (histograma, KDE e boxplots), que correspondem às análises exigidas pela disciplina de Estatística. Eles são exibidos na tela **Gráficos**, cada um acompanhado de uma explicação de como interpretá-lo.
 
 Para gerá-los novamente a partir do banco (com o ambiente virtual ativado):
 
@@ -163,7 +163,7 @@ Pontos importantes:
 
 - Os gráficos são **sempre gerados com os dados reais do banco**. Se não for possível conectar, o script mostra o erro e **não altera** os gráficos existentes (nenhum dado de exemplo é criado).
 - Cada imagem traz no rodapé o número de atendimentos usados e a data de geração.
-- Na tela Dashboard, o sistema mostra a data em que os gráficos foram gerados. Por serem imagens estáticas, eles **não acompanham** novos atendimentos: rode o script novamente ou use o BI para ver dados em tempo real.
+- Na tela Gráficos, o sistema mostra a data em que os gráficos foram gerados. Por serem imagens estáticas, eles **não acompanham** novos atendimentos: rode o script novamente ou use o BI para ver dados em tempo real.
 
 ## BI interativo
 
@@ -171,7 +171,7 @@ O painel de BI lê o banco diretamente e permite explorar os dados com filtros, 
 
 **Como abrir:**
 
-- **Pela interface:** na tela **Dashboard**, clique em **Abrir BI interativo**. O sistema inicia o painel e abre o navegador em `http://localhost:8501`. O painel é desligado quando o sistema Java é fechado.
+- **Pela interface:** na tela **Gráficos**, clique em **Abrir BI interativo**. O sistema inicia o painel e abre o navegador em `http://localhost:8501`. O painel é desligado quando o sistema Java é fechado.
 - **Pelo terminal** (com o ambiente virtual ativado):
 
 ```bash
@@ -197,10 +197,10 @@ Use `Cmd` no macOS ou `Ctrl` no Windows/Linux.
 
 | Atalho | Ação |
 |---|---|
-| `Enter` nos campos dos formulários | Inserir (Gestão) ou executar (Procedures) |
-| `Cmd/Ctrl` + `1` a `5` | Trocar de tela (Início, Gestão, Consultas, Procedures, Dashboard) |
+| `Enter` nos campos dos formulários | Inserir (Cadastros) ou executar (Ações Rápidas) |
+| `Cmd/Ctrl` + `1` a `5` | Trocar de tela (Início, Cadastros, Relatórios, Ações Rápidas, Gráficos) |
 | `Cmd/Ctrl` + `B` | Abrir ou recolher o menu lateral |
-| `F5` | Executar a consulta selecionada, ou atualizar os dados (Início e Dashboard) |
+| `F5` | Executar a consulta selecionada, ou atualizar os dados (Início e Gráficos) |
 
 ## Solução de problemas
 
@@ -209,7 +209,7 @@ Use `Cmd` no macOS ou `Ctrl` no Windows/Linux.
 | `externally-managed-environment` ao rodar o `pip` (macOS) | Use o ambiente virtual descrito na etapa 4, em vez de instalar direto no Python do sistema |
 | Indicador mostra "Banco desconectado" | Verifique se o MySQL está rodando e se o `config.properties` está correto; depois clique no indicador para testar de novo |
 | O botão do BI mostra erro ao abrir | Confirme que o ambiente `.venv` existe na raiz do projeto e que o `pip install -r requirements.txt` foi executado. O log fica no arquivo `vetcare_bi.log`, na pasta temporária do sistema |
-| Os gráficos do Dashboard estão antigos | Rode `python gerar_graficos.py` com o MySQL ligado |
+| Os gráficos da tela Gráficos estão antigos | Rode `python gerar_graficos.py` com o MySQL ligado |
 
 ## Licença
 

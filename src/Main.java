@@ -46,30 +46,45 @@ public class Main extends JFrame {
     private final JLabel lblResultados = Tema.textoSuave(" ");
     private Tema.Botao btnExecutarConsulta;
 
+    // Nomes dos relatórios, em linguagem simples (a técnica de SQL fica só no código)
     private static final String[] CONSULTAS = {
-            "1. Animais Caninos (Filtro)",
-            "2. Atendimentos com JOIN Completo",
-            "3. Agregação por Espécie",
-            "4. Veterinários Acima da Média de Custo",
-            "5. Donos sem Animais (Anti Join)",
-            "6. Animais e Donos (Full Outer Join / UNION)",
-            "7. Atendimentos com Custo Acima da Média (Subconsulta)",
-            "8. Funcionários com Atendimentos Críticos (Subconsulta IN)",
-            "9. VIEW: Prontuário Completo de Atendimentos",
-            "10. VIEW: Prescrições Detalhadas por Animal"
+            "Cães cadastrados",
+            "Histórico de atendimentos",
+            "Faturamento por espécie",
+            "Veterinários que mais faturam",
+            "Donos sem animais",
+            "Animais e seus donos",
+            "Atendimentos mais caros que a média",
+            "Veterinários com casos críticos",
+            "Prontuário completo",
+            "Receitas por animal"
+    };
+
+    // Nome do arquivo CSV exportado para cada relatório
+    private static final String[] CONSULTAS_ARQUIVO = {
+            "caes_cadastrados",
+            "atendimentos_completos",
+            "faturamento_por_especie",
+            "veterinarios_que_mais_faturam",
+            "donos_sem_animais",
+            "animais_e_donos",
+            "atendimentos_acima_da_media",
+            "veterinarios_casos_criticos",
+            "prontuario_completo",
+            "receitas_por_animal"
     };
 
     private static final String[] CONSULTAS_DESCRICAO = {
-            "Lista os animais da espécie Canino, em ordem alfabética.",
-            "Mostra cada atendimento com o animal, o dono, o veterinário e o custo.",
-            "Conta os atendimentos e soma o valor faturado em cada espécie.",
-            "Veterinários cujo total faturado é maior que o custo médio de um atendimento.",
-            "Donos que ainda não têm nenhum animal cadastrado.",
+            "Lista todos os cães cadastrados, em ordem alfabética.",
+            "Mostra cada atendimento com o animal, o dono, o veterinário e o valor cobrado.",
+            "Mostra quantos atendimentos cada espécie teve e quanto foi faturado.",
+            "Veterinários cujo total faturado está acima do valor médio de um atendimento.",
+            "Donos cadastrados que ainda não têm nenhum animal.",
             "Todos os animais e todos os donos, inclusive animais sem dono e donos sem animal.",
-            "Atendimentos mais caros que a média geral de custo.",
-            "Funcionários que realizaram pelo menos um atendimento de gravidade crítica.",
-            "View com o prontuário completo de cada atendimento.",
-            "View com as prescrições detalhadas de cada animal."
+            "Atendimentos que custaram mais do que a média da clínica.",
+            "Funcionários que já fizeram pelo menos um atendimento de gravidade crítica.",
+            "Ficha completa de cada atendimento: data, animal, dono, funcionário, diagnóstico e custo.",
+            "Medicamentos receitados para cada animal, com dose e horário."
     };
 
     private static final String[] CONSULTAS_SQL = {
@@ -140,22 +155,22 @@ public class Main extends JFrame {
 
 
     private static final String[] IDS = {"inicio", "crud", "consultas", "procedures", "dashboard"};
-    private static final String[] MENU = {"Início", "Gestão (CRUD)", "Consultas e Views", "Procedures", "Dashboard"};
+    private static final String[] MENU = {"Início", "Cadastros", "Relatórios", "Ações Rápidas", "Gráficos"};
     private static final Tema.Icone[] ICONES = {Tema.Icone.INICIO, Tema.Icone.CADASTRO,
             Tema.Icone.CONSULTAS, Tema.Icone.PROCEDURES, Tema.Icone.DASHBOARD};
 
     private static final String[] TITULOS = {
             "Início",
-            "Gestão de Donos e Animais",
-            "Consultas e Views",
-            "Procedures Armazenadas",
-            "Dashboard Estatístico"};
+            "Cadastro de Donos e Animais",
+            "Relatórios da Clínica",
+            "Ações Rápidas",
+            "Gráficos e Indicadores"};
     private static final String[] SUBTITULOS = {
             "Visão geral da clínica e atalhos para as principais telas.",
             "Cadastre, atualize e remova donos e animais da clínica.",
-            "Execute consultas SQL avançadas e visualize as views do banco.",
-            "Execute procedures armazenadas diretamente do sistema.",
-            "Indicadores gerais e gráficos de distribuição dos atendimentos."};
+            "Escolha um relatório na lista e clique em Executar para ver o resultado.",
+            "Tarefas prontas: ver o resumo de um animal ou atualizar o telefone de um dono.",
+            "Indicadores gerais e gráficos estatísticos dos custos de atendimento."};
 
 
     private static final int LARGURA_ABERTA = 270;
@@ -374,14 +389,17 @@ public class Main extends JFrame {
         textos.add(desc);
         hero.add(textos, BorderLayout.CENTER);
 
-        // Atalhos
+        // Passo a passo: o caminho completo do sistema, na ordem de uso
         JPanel acesso = Tema.painel(new BorderLayout(0, 14));
-        acesso.add(Tema.titulo("Acesso rápido"), BorderLayout.NORTH);
+        JPanel cabPassos = Tema.painel(new GridLayout(2, 1, 0, 2));
+        cabPassos.add(Tema.titulo("Como usar o VetCare"));
+        cabPassos.add(Tema.textoSuave("Siga os 4 passos na ordem. Clique em um passo para abrir a tela."));
+        acesso.add(cabPassos, BorderLayout.NORTH);
         JPanel grade = Tema.painel(new GridLayout(1, 4, 16, 0));
-        grade.add(cartaoAcesso("Cadastrar dono", "Registrar um novo tutor", Tema.Icone.PESSOA, 1));
-        grade.add(cartaoAcesso("Cadastrar animal", "Abrir ficha de paciente", Tema.Icone.PATA, 1));
-        grade.add(cartaoAcesso("Consultas e Views", "Relatórios e consultas SQL", Tema.Icone.CONSULTAS, 2));
-        grade.add(cartaoAcesso("Dashboard", "Gráficos e estatísticas", Tema.Icone.DASHBOARD, 4));
+        grade.add(cartaoPasso(1, "Cadastre", "Dono e animal da clínica", Tema.Icone.PATA, 1));
+        grade.add(cartaoPasso(2, "Consulte", "Relatórios com os dados", Tema.Icone.CONSULTAS, 2));
+        grade.add(cartaoPasso(3, "Ações rápidas", "Resumo e troca de telefone", Tema.Icone.PROCEDURES, 3));
+        grade.add(cartaoPasso(4, "Acompanhe", "Gráficos dos atendimentos", Tema.Icone.DASHBOARD, 4));
         acesso.add(grade, BorderLayout.CENTER);
 
         // Indicadores + atalhos no topo; últimos atendimentos ocupam o espaço restante
@@ -415,19 +433,43 @@ public class Main extends JFrame {
         return cartao;
     }
 
-    private Tema.Cartao cartaoAcesso(String titulo, String descricao, Tema.Icone icone, int destino) {
+    /** Cartão de um passo numerado do "Como usar": clicar leva para a tela do passo. */
+    private Tema.Cartao cartaoPasso(int numero, String titulo, String descricao, Tema.Icone icone, int destino) {
         Tema.Cartao c = new Tema.Cartao(new BorderLayout(0, 16), 20);
-        JPanel linhaIcone = Tema.painel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        linhaIcone.add(Tema.distintivo(icone, Tema.COR));
+        JPanel linhaTopo = Tema.painel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        linhaTopo.add(distintivoNumero(numero));
+        linhaTopo.add(Tema.distintivo(icone, Tema.COR));
         JPanel textos = Tema.painel(new GridLayout(2, 1, 0, 3));
         JLabel t = new JLabel(titulo);
         t.setFont(Tema.FONTE_NEGRITO);
         t.setForeground(Tema.COR_ESCURA);
         textos.add(t);
         textos.add(Tema.textoSuave(descricao));
-        c.add(linhaIcone, BorderLayout.NORTH);
+        c.add(linhaTopo, BorderLayout.NORTH);
         c.add(textos, BorderLayout.CENTER);
         return c.clicavel(() -> navegar(destino));
+    }
+
+    /** Bolinha com o número do passo. */
+    private static JComponent distintivoNumero(int numero) {
+        JComponent b = new JComponent() {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g2.setColor(Tema.COR_ESCURA);
+                g2.fillOval(0, 0, getWidth() - 1, getHeight() - 1);
+                g2.setColor(Color.WHITE);
+                g2.setFont(new Font("SansSerif", Font.BOLD, 15));
+                FontMetrics fm = g2.getFontMetrics();
+                String txt = String.valueOf(numero);
+                g2.drawString(txt, (getWidth() - fm.stringWidth(txt)) / 2,
+                        (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
+                g2.dispose();
+            }
+        };
+        b.setPreferredSize(new Dimension(34, 34));
+        return b;
     }
 
     private String dataExtenso() {
@@ -657,7 +699,7 @@ public class Main extends JFrame {
 
         // Barra: seletor + botões, e abaixo a descrição da consulta escolhida
         JPanel esquerda = Tema.painel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        esquerda.add(Tema.rotulo("SELECIONE"));
+        esquerda.add(Tema.rotulo("RELATÓRIO"));
         esquerda.add(comboConsultas);
         JPanel botoes = Tema.painel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         botoes.add(btnExportar);
@@ -689,7 +731,7 @@ public class Main extends JFrame {
         JPanel envolveProgresso = Tema.painel(new GridBagLayout());
         envolveProgresso.add(progresso);
 
-        lblResultados.setText("Selecione uma consulta e clique em Executar (F5).");
+        lblResultados.setText("Selecione um relatório e clique em Executar (F5).");
         JPanel rodape = Tema.painel(new BorderLayout(12, 0));
         rodape.setBorder(BorderFactory.createEmptyBorder(0, 10, 4, 10));
         rodape.add(lblResultados, BorderLayout.CENTER);
@@ -727,18 +769,18 @@ public class Main extends JFrame {
                     },
                     ex -> {
                         emAndamento[0] = false;
-                        lblResultados.setText("A consulta não pôde ser executada.");
-                        JOptionPane.showMessageDialog(this, "Erro SQL: " + ex.getMessage());
+                        lblResultados.setText("O relatório não pôde ser gerado.");
+                        JOptionPane.showMessageDialog(this, "Não foi possível gerar o relatório: " + ex.getMessage());
                     },
                     carregando -> {
                         progresso.setVisible(carregando);
-                        if (carregando) lblResultados.setText("Executando consulta…");
+                        if (carregando) lblResultados.setText("Gerando relatório…");
                         ocupado(carregando);
                     });
         });
 
         btnExportar.addActionListener(e ->
-                exportarCSV(modeloTabela, String.format("consulta_%02d", Math.max(ultima[0], 0) + 1)));
+                exportarCSV(modeloTabela, CONSULTAS_ARQUIVO[Math.max(ultima[0], 0)]));
 
         painel.add(barra, BorderLayout.NORTH);
         painel.add(cartaoTabela, BorderLayout.CENTER);
@@ -746,14 +788,21 @@ public class Main extends JFrame {
     }
 
     // =====================================================================
-    //  3. Procedures
+    //  3. Ações rápidas (procedures)
     // =====================================================================
+    private static final String PROC_RESUMO = "Resumo de um animal";
+    private static final String PROC_TELEFONE = "Atualizar telefone do dono";
+    private static final String[] PROC_DESCRICAO = {
+            "Mostra os dados do animal, do dono e o histórico de atendimentos. Deixe o código vazio para ver todos os animais.",
+            "Informe o CPF do dono e o novo número para atualizar o telefone dele."
+    };
+
     private JPanel criarPainelProcedures() {
         JPanel painel = Tema.painel(new BorderLayout(0, 18));
 
         JComboBox<String> comboProcedures = Tema.combo(new String[]{
-                "Resumo Animal",
-                "Atualizar Telefone Dono"
+                PROC_RESUMO,
+                PROC_TELEFONE
         });
         comboProcedures.setPreferredSize(new Dimension(300, 40));
 
@@ -779,10 +828,15 @@ public class Main extends JFrame {
         cardUpdate.add(txtNovoTel);
         cardUpdate.add(btnExecUpdate);
 
-        painelFormulario.add(cardResumo, "Resumo Animal");
-        painelFormulario.add(cardUpdate, "Atualizar Telefone Dono");
+        painelFormulario.add(cardResumo, PROC_RESUMO);
+        painelFormulario.add(cardUpdate, PROC_TELEFONE);
 
-        comboProcedures.addActionListener(e -> cl.show(painelFormulario, (String) comboProcedures.getSelectedItem()));
+        JLabel lblDescProc = Tema.textoSuave(PROC_DESCRICAO[0]);
+        lblDescProc.setBorder(BorderFactory.createEmptyBorder(0, 2, 0, 0));
+        comboProcedures.addActionListener(e -> {
+            cl.show(painelFormulario, (String) comboProcedures.getSelectedItem());
+            lblDescProc.setText(PROC_DESCRICAO[comboProcedures.getSelectedIndex()]);
+        });
 
         // Enter nos campos = executar
         txtCodAnimal.addActionListener(e -> btnExecResumo.doClick());
@@ -791,9 +845,12 @@ public class Main extends JFrame {
 
         Tema.Cartao controles = new Tema.Cartao(new BorderLayout(0, 14), 18);
         JPanel linhaCombo = Tema.painel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        linhaCombo.add(Tema.rotulo("PROCEDURE"));
+        linhaCombo.add(Tema.rotulo("AÇÃO"));
         linhaCombo.add(comboProcedures);
-        controles.add(linhaCombo, BorderLayout.NORTH);
+        JPanel topoControles = Tema.painel(new BorderLayout(0, 8));
+        topoControles.add(linhaCombo, BorderLayout.NORTH);
+        topoControles.add(lblDescProc, BorderLayout.CENTER);
+        controles.add(topoControles, BorderLayout.NORTH);
         controles.add(painelFormulario, BorderLayout.CENTER);
 
         DefaultTableModel modeloProc = modeloSomenteLeitura();
@@ -818,7 +875,7 @@ public class Main extends JFrame {
                         }
                     },
                     dados -> aplicarNaTabela(modeloProc, dados),
-                    ex -> JOptionPane.showMessageDialog(this, "Erro ao executar procedure: " + ex.getMessage()),
+                    ex -> JOptionPane.showMessageDialog(this, "Não foi possível executar a ação: " + ex.getMessage()),
                     this::ocupado);
         });
 
